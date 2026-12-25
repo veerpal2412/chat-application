@@ -23,7 +23,6 @@ export const io = new Server(server,{
 
 // store online users 
 export const userSocketMap ={}; //{userid : socketid}
-
 // socket connection handler 
 
 io.on("connection", (socket) =>{
@@ -62,14 +61,8 @@ res.send("Server is running"));
 app.use("/api/auth", userRouter);
 app.use("/api/messages", messageRouter);
 
-
-
 // Connect to mongoDB 
 await connetDB();
-
-
-
-
 // start server 
 const port = process.env.PORT || 8080;
 server.listen(port, () => console.log(`Server is running on port ${port}`));
