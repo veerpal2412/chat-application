@@ -1,11 +1,83 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 @import "tailwindcss";
 
-*{
-   font-family: "Outfit", sans-serif;
-
+* {
+  font-family: "Outfit", sans-serif;
 }
 
-::-webkit-scrollbar{
+/* Hide scrollbars but keep scroll functionality */
+::-webkit-scrollbar {
   display: none;
+}
+
+/* Firefox scrollbar hide */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* ───────────── Route fade ───────────── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ───────────── Message entry (ChatContainer) ───────────── */
+@keyframes messageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-enter {
+  animation: messageEnter 200ms ease-out;
+}
+
+/* ───────────── Typing dots (fallback) ───────────── */
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* ───────────── Smooth scroll for anchors ───────────── */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ───────────── Reduced motion — accessibility ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .message-enter {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@keyframes highlight {
+  0%   { background-color: rgba(251, 191, 36, 0.3); }
+  100% { background-color: transparent; }
 }

@@ -1,16 +1,53 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
+import logger from './logger.js';
+import config from './config.js';
 
-// function to connet mongosb 
+let isConnected = false;
 
-export const connetDB = async () =>{ 
-    try{
+export const connetDB = async () => {
+  if (isConnected) {
+    logger.info('[db] Already connected');
+    return;
+  }
 
-        mongoose.connection.on('connected', () => console.log('MongoDB is connected'));
-         await mongoose.connect(`${process.env.MONGO_URI}`);  
+  try {
+    mongoose.set('strictQuery', true);
 
-    } catch(error){
-        console.log(error);
+    await mongoose.connect(config.mongoUri, {
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+      maxPoolSize: 10,
+      minPoolSize: 2,
+      retryWrites: true,
+    });
 
-    }
-    
-}
+    isConnected = true;
+    logger.info(`[db] Connected: ${mongoose.connection.host}`);
+
+    mongoose.connection.on('error', (err) => {
+      logger.error('[db] Error:', err.message);
+    });
+
+    mongoose.connection.on('disconnected', () => {
+      logger.warn('[db] Disconnected');
+      isConnected = false;
+    });
+
+    mongoose.connection.on('reconnected', () => {
+      logger.info('[db] Reconnected');
+      isConnected = true;
+    });
+  } catch (error) {
+    logger.error('[db] Connection failed:', error.message);
+    throw error;
+  }
+};
+
+export const disconnectDB = async () => {
+  if (!isConnected) return;
+  await mongoose.connection.close();
+  isConnected = false;
+  logger.info('[db] Disconnected manually');
+};
+
+export const isDbConnected = () => isConnected;
